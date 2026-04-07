@@ -1,0 +1,33 @@
+{
+  "compilerOptions": {
+    /* Projects Options */
+    "target": "ESNext",                                  
+    "module": "NodeNext",                                
+    "moduleResolution": "NodeNext",                      
+    "rootDir": "./src",                                  
+    "outDir": "./dist",                                  
+    "sourceMap": true,
+    "ignoreDeprecations": "6.0",                                   
+
+    /* Strict Checks */
+    "strict": true,                                      
+    "noImplicitAny": true,                               
+    "strictNullChecks": true,                            
+    "noUncheckedIndexedAccess": true,                    
+
+    /* Module Resolution */
+    "baseUrl": ".",                                      
+    "paths": {
+      "@/*": ["src/*"]                                   
+    },
+    "esModuleInterop": true,                             
+    "skipLibCheck": true,                                
+    "forceConsistentCasingInFileNames": true,            
+
+    /* Advanced */
+    "resolveJsonModule": true,
+    "isolatedModules": true
+  },
+  "include": ["src/**/*"],                               
+  "exclude": ["node_modules", "dist"]                   
+}
