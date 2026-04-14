@@ -8,7 +8,7 @@ export const registerService = async (body: any) => {
     const existingUser = await prisma.user.findUnique({ where: { email } });
     if (existingUser) throw new Error("Email already exists");
 
-    const username = email.split("@") + Math.floor(Math.random() * 1000);
+    const username = email.split("@")[0] + Math.floor(Math.random() * 1000);
     const hashedPassword = await bcrypt.hash(password, 10);
 
     const user = await prisma.user.create({
