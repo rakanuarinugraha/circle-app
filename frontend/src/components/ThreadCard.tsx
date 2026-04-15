@@ -3,6 +3,7 @@ import { Card } from "@/components/ui/card"
 
 interface ThreadProps {
   content: string
+  image?: string | null  
   user: {
     full_name: string
     username: string
@@ -13,7 +14,7 @@ interface ThreadProps {
   is_liked: boolean
 }
 
-export default function ThreadCard({ content, user, likes_count, replies_count, is_liked }: ThreadProps) {
+export default function ThreadCard({ content, image, user, likes_count, replies_count, is_liked }: ThreadProps) {
   return (
     <div className="p-6 border-0 shadow-none border-b border-zinc-800 rounded-none bg-transparent flex gap-4 hover:bg-zinc-900/50 transition cursor-pointer">
       <div className="w-10 h-10 rounded-full bg-zinc-700 flex-shrink-0 overflow-hidden">
@@ -28,6 +29,17 @@ export default function ThreadCard({ content, user, likes_count, replies_count, 
           <span className="text-zinc-500 text-sm">@{user.username}</span>
         </div>
         <p className="mt-2 text-zinc-200 leading-relaxed">{content}</p>
+
+        {image && (
+          <div className="mt-3">
+            <img
+              src={image}
+              alt="thread image"
+              className="max-h-80 rounded-xl object-cover w-full"
+            />
+          </div>
+        )}
+
         <div className="flex gap-6 mt-4 text-zinc-500 text-sm">
           <button className={`flex items-center gap-2 transition ${is_liked ? 'text-red-500' : 'hover:text-red-500'}`}>
             <Heart size={18} fill={is_liked ? "currentColor" : "none"} /> {likes_count}

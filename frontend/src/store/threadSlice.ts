@@ -4,6 +4,7 @@ import type { PayloadAction } from '@reduxjs/toolkit'
 interface Thread {
   id: number
   content: string
+  image?: string | null
   user: {
     full_name: string
     username: string
@@ -34,8 +35,11 @@ const threadSlice = createSlice({
     setLoading: (state, action: PayloadAction<boolean>) => {
       state.loading = action.payload
     },
+    addThread: (state, action: PayloadAction<Thread>) => {
+      state.threads.unshift(action.payload) 
+    },
   },
 })
 
-export const { setThreads, setLoading } = threadSlice.actions
+export const { setThreads, setLoading, addThread } = threadSlice.actions
 export default threadSlice.reducer
