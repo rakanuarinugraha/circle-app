@@ -1,0 +1,94 @@
+"use strict";
+var __createBinding = (this && this.__createBinding) || (Object.create ? (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    var desc = Object.getOwnPropertyDescriptor(m, k);
+    if (!desc || ("get" in desc ? !m.__esModule : desc.writable || desc.configurable)) {
+      desc = { enumerable: true, get: function() { return m[k]; } };
+    }
+    Object.defineProperty(o, k2, desc);
+}) : (function(o, m, k, k2) {
+    if (k2 === undefined) k2 = k;
+    o[k2] = m[k];
+}));
+var __setModuleDefault = (this && this.__setModuleDefault) || (Object.create ? (function(o, v) {
+    Object.defineProperty(o, "default", { enumerable: true, value: v });
+}) : function(o, v) {
+    o["default"] = v;
+});
+var __importStar = (this && this.__importStar) || (function () {
+    var ownKeys = function(o) {
+        ownKeys = Object.getOwnPropertyNames || function (o) {
+            var ar = [];
+            for (var k in o) if (Object.prototype.hasOwnProperty.call(o, k)) ar[ar.length] = k;
+            return ar;
+        };
+        return ownKeys(o);
+    };
+    return function (mod) {
+        if (mod && mod.__esModule) return mod;
+        var result = {};
+        if (mod != null) for (var k = ownKeys(mod), i = 0; i < k.length; i++) if (k[i] !== "default") __createBinding(result, mod, k[i]);
+        __setModuleDefault(result, mod);
+        return result;
+    };
+})();
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.unfollowUser = exports.followUser = exports.getFollows = void 0;
+const followsService = __importStar(require("../services/follows"));
+const getFollows = async (req, res) => {
+    try {
+        const type = req.query.type === 'following' ? 'following' : 'followers';
+        const userId = req.query.user_id ? Number(req.query.user_id) : req.userId;
+        const users = await followsService.getFollowsService(req.userId, userId, type);
+        res.status(200).json({
+            status: 'success',
+            data: {
+                [type]: users
+            }
+        });
+    }
+    catch (err) {
+        res.status(500).json({
+            status: 'error',
+            message: err.message || 'Failed to fetch follow data. Please try again later.'
+        });
+    }
+};
+exports.getFollows = getFollows;
+const followUser = async (req, res) => {
+    try {
+        const { followed_user_id } = req.body;
+        const result = await followsService.followUserService(req.userId, Number(followed_user_id));
+        res.status(200).json({
+            status: 'success',
+            message: 'You have successfully followed the user.',
+            data: result
+        });
+    }
+    catch (err) {
+        res.status(400).json({
+            status: 'error',
+            message: err.message || 'Failed to follow the user. Please try again later.'
+        });
+    }
+};
+exports.followUser = followUser;
+const unfollowUser = async (req, res) => {
+    try {
+        const { followed_id } = req.body;
+        const result = await followsService.unfollowUserService(req.userId, Number(followed_id));
+        res.status(200).json({
+            status: 'success',
+            message: 'You have successfully unfollowed the user.',
+            data: result
+        });
+    }
+    catch (err) {
+        res.status(400).json({
+            status: 'error',
+            message: err.message || 'Failed to unfollow the user. Please try again later.'
+        });
+    }
+};
+exports.unfollowUser = unfollowUser;
+//# sourceMappingURL=follows.js.map
