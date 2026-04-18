@@ -1,0 +1,106 @@
+import { useState } from "react"
+import { Link, useNavigate } from "react-router-dom"
+import { useDispatch, useSelector } from "react-redux"
+import TextLogo from "../components/TextLogo"
+import { login } from "../services/authService"
+import { setAuth } from "../store/authSlice"
+import type { AppDispatch, RootState } from "../store"
+import { Sun, Moon } from "lucide-react"
+import { toggleTheme } from "../store/themeSlice"
+
+function Login() {
+    const navigate = useNavigate()
+    const dispatch = useDispatch<AppDispatch>()
+    const isDark = useSelector((state: RootState) => state.theme.isDark)
+    const [emailOrUsername, setEmailOrUsername] = useState('')
+    const [password, setPassword] = useState('')
+    const [error, setError] = useState('')
+    const [loading, setLoading] = useState(false)
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault()
+        setLoading(true)
+        setError('')
+        try {
+            const res = await login(emailOrUsername, password)
+            dispatch(setAuth({ user: res.user, token: res.token }))
+            navigate('/')
+        } catch (err: any) {
+            setError(err.response?.data?.message || 'Login failed')
+        } finally {
+            setLoading(false)
+        }
+    }
+
+    return (
+        <section className={`min-h-screen transition-colors duration-300 ${isDark ? 'bg-[#1d1d1d]' : 'bg-gray-50'}`}>
+            <div className="container flex items-center justify-center min-h-screen px-6 mx-auto">
+
+                <button onClick={() => dispatch(toggleTheme())} className={`absolute top-6 right-6 p-2 rounded-full transition ${isDark ? 'bg-zinc-700 text-yellow-400 hover:bg-zinc-600' : 'bg-gray-200 text-gray-700 hove:bg-gray-300'}`}>
+                    {isDark ? <Sun size={20} /> : <Moon size={20} />}
+                </button>
+                
+                <form className="w-full max-w-md" onSubmit={handleSubmit}>
+                    <div className="flex flex-col items-center mx-auto">
+                        <TextLogo />
+                        <h1 className={`text-2xl font-extrabold w-full mt-4 ml-2 ${isDark ? 'text-white' : 'text-gray-800'}`}>
+                            Login to Circle
+                        </h1>
+                    </div>
+
+                    {error && <div className="bg-red-500/10 border border-red-500 text-red-500 px-4 py-2 rounded-lg text-sm mt-4 mb-4">{error}</div>}
+
+                    <div className="relative flex items-center mt-6">
+                        <span className="absolute">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="text"
+                            value={emailOrUsername}
+                            onChange={(e) => setEmailOrUsername(e.target.value)}
+                            className={`block w-full py-3 border rounded-lg px-11 outline-none focus:ring-2 focus:ring-[#04a51e] transition ${isDark ? 'bg-zinc-800 border-zinc-700 text-white placeholder-zinc-500' : 'bg-white border-gray-300 text-gray-800 placeholder-gray-400'}`}
+                            placeholder="Email or Username"
+                        />
+                    </div>
+
+                    <div className="relative flex items-center mt-4">
+                        <span className="absolute">
+                            <svg xmlns="http://www.w3.org/2000/svg" className="w-6 h-6 mx-3 text-gray-300 dark:text-gray-500" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                            </svg>
+                        </span>
+                        <input
+                            type="password"
+                            value={password}
+                            onChange={(e) => setPassword(e.target.value)}
+                            className={`block w-full py-3 border rounded-lg px-11 outline-none focus:ring-2 focus:ring[#04a51e] transition ${isDark ? 'bg-zinc-800 border-zinc-700 text-white placeholder-zinc-500' : 'bg-white border-gray-300 text-gray-800 placeholder-gray-400'}`}
+                            placeholder="Password"
+                        />
+                    </div>
+
+                    <div className="relative flex items-center mt-2 ml-2">
+                        <Link to="/forgot-password" className="text-sm text-white hover:underline">Forgot Password?</Link>
+                    </div>
+
+                    <div className="mt-4">
+                        <button
+                            type="submit"
+                            disabled={loading}
+                            className="w-full py-3 text-sm font-semibold text-white bg-[#04a51e] rounded-lg hover:bg-[#038d1a] transition disabled:opacity-60"
+                        >
+                            {loading ? 'Loading...' : 'Sign In'}
+                        </button>
+                        <p className={`text-center text-sm mt-4 ${isDark ? 'text-zinc-400' : 'text-gray-500'}`}>
+                            Don't have an account?{' '}
+                            <Link to="/register" className="text-[#04a51e] hover:underline font-semibold">Create account</Link>
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </section>
+    )
+}
+
+export default Login
